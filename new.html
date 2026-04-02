@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modern Navbar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0c0e;
+      --nav-bg: transparent;
+      --nav-bg-scrolled: rgba(10, 10, 12, 0.92);
+      --accent: #c8a96e;
+      --accent-dim: rgba(200, 169, 110, 0.12);
+      --text: #e8e4dc;
+      --text-muted: rgba(232, 228, 220, 0.5);
+      --border: rgba(200, 169, 110, 0.18);
+      --nav-height: 80px;
+      --nav-height-scrolled: 60px;
+      --transition: 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 300vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: var(--nav-height);
+      background: var(--nav-bg);
+      border-bottom: 1px solid transparent;
+      transition:
+        height var(--transition),
+        background var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition),
+        backdrop-filter var(--transition);
+      display: flex;
+      align-items: center;
+    }
+
+    nav.scrolled {
+      height: var(--nav-height-scrolled);
+      background: var(--nav-bg-scrolled);
+      border-color: var(--border);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.45);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ── LOGO ── */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      position: relative;
+      flex-shrink: 0;
+      transition: transform var(--transition);
+    }
+    .logo:hover .logo-mark { transform: rotate(90deg); }
+
+    .logo-mark svg { width: 100%; height: 100%; }
+
+    .logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    /* ── MENU ── */
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      gap: 6px;
+    }
+
+    .nav-menu a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-radius: 4px;
+      position: relative;
+      transition: color 0.3s ease, background 0.3s ease;
+    }
+
+    .nav-menu a::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 18px; right: 18px;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-menu a:hover {
+      color: var(--text);
+      background: var(--accent-dim);
+    }
+    .nav-menu a:hover::after { transform: scaleX(1); }
+
+    .nav-menu .cta a {
+      background: var(--accent);
+      color: #0c0c0e;
+      font-weight: 500;
+      padding: 8px 22px;
+    }
+    .nav-menu .cta a::after { display: none; }
+    .nav-menu .cta a:hover {
+      background: #d9bc87;
+      color: #0c0c0e;
+    }
+
+    /* ── HAMBURGER ── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      border: none;
+      background: none;
+      z-index: 1100;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1.5px;
+      background: var(--text);
+      transition: transform 0.35s ease, opacity 0.3s ease, width 0.3s ease;
+      transform-origin: center;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ── MOBILE DRAWER ── */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      backdrop-filter: blur(4px);
+    }
+    .mobile-overlay.visible { opacity: 1; }
+
+    .mobile-menu {
+      position: fixed;
+      top: 0; right: 0;
+      width: min(300px, 85vw);
+      height: 100dvh;
+      background: rgba(14, 14, 16, 0.98);
+      border-left: 1px solid var(--border);
+      z-index: 1050;
+      padding: calc(var(--nav-height) + 20px) 32px 40px;
+      transform: translateX(100%);
+      transition: transform var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+
+    .mobile-menu a {
+      display: block;
+      padding: 14px 0;
+      font-size: 1.3rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: color 0.25s ease, padding-left 0.25s ease;
+      letter-spacing: 0.02em;
+    }
+    .mobile-menu a:hover { color: var(--accent); padding-left: 8px; }
+
+    .mobile-menu .mobile-cta {
+      margin-top: 24px;
+      display: inline-block;
+      padding: 14px 28px;
+      background: var(--accent);
+      color: #0c0c0e !important;
+      font-size: 0.85rem !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: none !important;
+      text-align: center;
+    }
+    .mobile-menu .mobile-cta:hover { padding-left: 28px !important; background: #d9bc87; }
+
+    /* ── PAGE CONTENT ── */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(200,169,110,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 20% 80%, rgba(200,169,110,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Grid lines decoration */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(200,169,110,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,169,110,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.35s forwards;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      max-width: 480px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.75;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 1s 0.9s forwards;
+    }
+
+    .scroll-hint span {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s 1.5s infinite;
+    }
+
+    .section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 120px 40px;
+    }
+
+    .section h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin-bottom: 20px;
+    }
+
+    .section p { color: var(--text-muted); line-height: 1.8; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-inner { padding: 0 24px; }
+      .nav-menu { display: none; }
+      .hamburger { display: flex; }
+      .mobile-overlay { display: block; }
+      .section { padding: 80px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="nav-inner">
+
+      <!-- Logo -->
+      <a href="#" class="logo" aria-label="Home">
+        <div class="logo-mark">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="14" height="14" stroke="#c8a96e" stroke-width="1.5"/>
+            <rect x="20" y="2" width="14" height="14" fill="#c8a96e" opacity="0.25" stroke="#c8a96e" stroke-width="1.5"/>
+            <rect x="2" y="20" width="14" height="14" fill="#c8a96e" opacity="0.25" stroke="#c8a96e" stroke-width="1.5"/>
+            <rect x="20" y="20" width="14" height="14" stroke="#c8a96e" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <span class="logo-text">Au<span>rum</span></span>
+      </a>
+
+      <!-- Desktop Menu -->
+      <ul class="nav-menu" role="navigation" aria-label="Main navigation">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li class="cta"><a href="#contact">Contact</a></li>
+      </ul>
+
+      <!-- Hamburger -->
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="overlay"></div>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+    <a href="#home" class="mobile-link">Home</a>
+    <a href="#about" class="mobile-link">About</a>
+    <a href="#services" class="mobile-link">Services</a>
+    <a href="#contact" class="mobile-cta">Contact</a>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <section class="hero" id="home">
+    <p class="hero-tag">Design · Strategy · Craft</p>
+    <h1>Where <em>vision</em><br>meets form</h1>
+    <p>A refined studio for brands that demand excellence. Scroll to explore the experience.</p>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <h2>About Us</h2>
+    <p>We are a boutique creative studio focused on crafting timeless digital experiences. Our process begins with deep listening and ends with work that endures. Every pixel, every interaction, every word — considered with care.</p>
+  </section>
+
+  <section class="section" id="services">
+    <h2>Services</h2>
+    <p>From brand identity and visual systems to web design and interactive interfaces, we offer a curated suite of services for discerning clients who value the long game over fleeting trends.</p>
+  </section>
+
+  <section class="section" id="contact">
+    <h2>Get in Touch</h2>
+    <p>Have a project in mind? We'd love to hear from you. Reach out to begin a conversation about how we can bring your vision to life with intention and artistry.</p>
+  </section>
+
+  <script>
+    const navbar   = document.getElementById('navbar');
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const overlay  = document.getElementById('overlay');
+    const mobileLinks = document.querySelectorAll('.mobile-link, .mobile-cta');
+
+    // ── SCROLL EFFECT ──
+    let lastY = 0;
+    let ticking = false;
+
+    window.addEventListener('scroll', () => {
+      lastY = window.scrollY;
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          navbar.classList.toggle('scrolled', lastY > 30);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+
+    // ── MOBILE MENU ──
+    function openMenu() {
+      hamburger.classList.add('open');
+      hamburger.setAttribute('aria-expanded', 'true');
+      mobileMenu.classList.add('open');
+      overlay.classList.add('visible');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      mobileMenu.classList.remove('open');
+      overlay.classList.remove('visible');
+      document.body.style.overflow = '';
+    }
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.contains('open') ? closeMenu() : openMenu();
+    });
+
+    overlay.addEventListener('click', closeMenu);
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // ── KEYBOARD ACCESSIBILITY ──
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  </script>
+</body>
+</html>

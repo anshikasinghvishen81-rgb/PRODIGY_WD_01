@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        /* Main game container - centered and responsive */
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 90vw;
+            width: 400px;
+        }
+
+        /* Game title */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        /* Status message showing whose turn it is or game result */
+        .status {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            min-height: 2rem;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .status.win {
+            color: #27ae60;
+            font-size: 1.5rem;
+            transform: scale(1.05);
+        }
+
+        .status.draw {
+            color: #e67e22;
+        }
+
+        /* Game board container */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 10px;
+            margin-bottom: 2rem;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Individual game cells */
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 3px solid #e9ecef;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hover effect for available cells */
+        .cell:hover:not(.taken) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-color: #ff6b6b;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Taken cells styling */
+        .cell.taken {
+            cursor: default;
+            background: #f8f9fa;
+        }
+
+        .cell.x {
+            color: #e74c3c;
+            text-shadow: 2px 2px 4px rgba(231, 76, 60, 0.3);
+        }
+
+        .cell.o {
+            color: #3498db;
+            text-shadow: 2px 2px 4px rgba(52, 152, 221, 0.3);
+        }
+
+        /* Winning cells animation */
+        .cell.winning {
+            animation: winPulse 0.6s ease-in-out infinite alternate;
+            background: linear-gradient(135deg, #f39c12, #e67e22) !important;
+            border-color: #f1c40f !important;
+            color: white !important;
+        }
+
+        @keyframes winPulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(241, 196, 15, 0.5); }
+            100% { transform: scale(1.1); box-shadow: 0 0 30px rgba(241, 196, 15, 0.8); }
+        }
+
+        /* Reset button */
+        .reset-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .reset-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .cell {
+                font-size: 2.5rem;
+            }
+
+            .status {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .cell {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main game container -->
+    <div class="game-container">
+        <!-- Game title -->
+        <h1>Tic-Tac-Toe</h1>
+        
+        <!-- Status display for current turn or game result -->
+        <div id="status" class="status">Player X's turn</div>
+        
+        <!-- 3x3 game board grid -->
+        <div id="gameBoard" class="game-board">
+            <!-- Cells will be dynamically created by JavaScript -->
+        </div>
+        
+        <!-- Reset game button -->
+        <button id="resetBtn" class="reset-btn">New Game</button>
+    </div>
+
+    <script>
+        // Game state variables
+        let currentPlayer = 'X'; // Current player ('X' or 'O')
+        let gameBoard = ['', '', '', '', '', '', '', '', '']; // 3x3 board array
+        let gameActive = true; // Game state flag
+        let winningCells = []; // Track winning combination cells
+
+        // DOM elements
+        const statusDisplay = document.getElementById('status');
+        const gameBoardElement = document.getElementById('gameBoard');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Winning combinations (rows, columns, diagonals)
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]              // Diagonals
+        ];
+
+        /**
+         * Creates the 3x3 game board with clickable cells
+         */
+        function createBoard() {
+            gameBoardElement.innerHTML = ''; // Clear existing board
+            
+            gameBoard.forEach((cellValue, index) => {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.dataset.index = index;
+                
+                if (cellValue === 'X') {
+                    cell.textContent = 'X';
+                    cell.classList.add('x', 'taken');
+                } else if (cellValue === 'O') {
+                    cell.textContent = 'O';
+                    cell.classList.add('o', 'taken');
+                }
+                
+                // Add click event listener
+                cell.addEventListener('click', handleCellClick);
+                gameBoardElement.appendChild(cell);
+            });
+        }
+
+        /**
+         * Handles cell click events
+         */
+        function handleCellClick(e) {
+            const cellIndex = parseInt(e.target.dataset.index);
+            
+            // Prevent clicking on taken cells or when game is over
+            if (gameBoard[cellIndex] !== '' || !gameActive) {
+                return;
+            }
+            
+            // Make move
+            makeMove(cellIndex);
+        }
+
+        /**
+         * Updates game state with player's move
+         */
+        function makeMove(cellIndex) {
+            // Update game board array
+            gameBoard[cellIndex] = currentPlayer;
+            
+            // Update UI
+            updateBoard();
+            
+            // Check for win
+            if (checkWin()) {
+                statusDisplay.textContent = `Player ${currentPlayer} Wins! 🎉`;
+                statusDisplay.classList.add('win');
+                gameActive = false;
+                highlightWinningCells();
+                return;
+            }
+            
+            // Check for draw
+            if (checkDraw()) {
+                statusDisplay.textContent = "It's a Draw! 🤝";
+                statusDisplay.classList.add('draw');
+                gameActive = false;
+                return;
+            }
+            
+            // Switch players
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusDisplay.textContent = `Player ${currentPlayer}'s turn`;
+        }
+
+        /**
+         * Updates the visual board after a move
+         */
+        function updateBoard() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach((cell, index) => {
+                cell.textContent = gameBoard[index];
+                if (gameBoard[index] === 'X') {
+                    cell.classList.add('x', 'taken');
+                } else if (gameBoard[index] === 'O') {
+                    cell.classList.add('o', 'taken');
+                }
+            });
+        }
+
+        /**
+         * Checks if current player has won
+         */
+        function checkWin() {
+            return winningConditions.some(condition => {
+                const [a, b, c] = condition;
+                if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+                    winningCells = condition; // Track winning cells
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        /**
+         * Highlights winning cells with animation
+         */
+        function highlightWinningCells() {
+            const cells = document.querySelectorAll('.cell');
+            winningCells.forEach(index => {
+                cells[index].classList.add('winning');
+            });
+        }
+
+        /**
+         * Checks if game is a draw (board full, no winner)
+         */
+        function checkDraw() {
+            return gameBoard.every(cell => cell !== '');
+        }
+
+        /**
+         * Resets the entire game
+         */
+        function resetGame() {
+            currentPlayer = 'X';
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            winningCells = [];
+            
+            // Reset UI
+            statusDisplay.textContent = "Player X's turn";
+            statusDisplay.classList.remove('win', 'draw');
+            
+            // Remove all winning animations and taken classes
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.className = 'cell';
+                cell.textContent = '';
+            });
+            
+            createBoard();
+        }
+
+        /**
+         * Event listeners
+         */
+        resetBtn.addEventListener('click', resetGame);
+
+        // Initialize the game
+        createBoard();
+    </script>
+</body>
+</html>

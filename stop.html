@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #2d1b69 50%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Main container - centered and responsive */
+        .stopwatch-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 3rem 2.5rem;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            text-align: center;
+            max-width: 95vw;
+            width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Title */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ddeb 0%, #ff6b9d 50%, #c44569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px rgba(0, 221, 235, 0.5);
+        }
+
+        /* Main time display */
+        .time-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 2rem;
+            letter-spacing: 8px;
+            background: linear-gradient(135deg, #00ddeb 0%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0, 221, 235, 0.6);
+            transition: all 0.3s ease;
+            min-height: 5.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-display.running {
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { 
+                text-shadow: 0 0 40px rgba(0, 221, 235, 0.6), 0 0 80px rgba(0, 221, 235, 0.3);
+            }
+            100% { 
+                text-shadow: 0 0 60px rgba(0, 221, 235, 0.9), 0 0 120px rgba(0, 221, 235, 0.5);
+            }
+        }
+
+        /* Control buttons container */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Button styles */
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            min-width: 100px;
+        }
+
+        /* Start button - primary green */
+        .btn-start {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 184, 148, 0.4);
+        }
+
+        /* Pause button - secondary orange */
+        .btn-pause {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(253, 203, 110, 0.4);
+        }
+
+        /* Reset button - danger red */
+        .btn-reset {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Lap button - accent purple */
+        .btn-lap {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(162, 155, 254, 0.4);
+        }
+
+        /* Button hover effects */
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Lap times section */
+        .laps-section {
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .laps-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #00ddeb;
+            text-align: center;
+        }
+
+        /* Lap list */
+        .laps-list {
+            list-style: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            border-left: 4px solid #00ddeb;
+            transition: all 0.2s ease;
+            animation: slideIn 0.3s ease forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .lap-item:nth-child(even) {
+            border-left-color: #fdcb6e;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .lap-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+
+        .lap-number {
+            font-weight: 700;
+            color: #00ddeb;
+            font-size: 1.1rem;
+        }
+
+        .lap-time {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: #ffffff;
+        }
+
+        /* Hide laps section when empty */
+        .laps-section.hidden {
+            display: none;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .stopwatch-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+                letter-spacing: 2px;
+            }
+
+            .time-display {
+                font-size: 3.5rem;
+                letter-spacing: 4px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .time-display {
+                font-size: 3rem;
+                letter-spacing: 2px;
+            }
+        }
+
+        /* Custom scrollbar for laps */
+        .laps-section::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .laps-section::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .laps-section::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00ddeb, #fdcb6e);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main stopwatch container -->
+    <div class="stopwatch-container">
+        <!-- Title -->
+        <h1>⏱️ Stopwatch</h1>
+        
+        <!-- Main time display (HH:MM:SS.mmm) -->
+        <div id="timeDisplay" class="time-display">00:00:00.000</div>
+        
+        <!-- Control buttons -->
+        <div class="controls">
+            <button id="startBtn" class="btn btn-start">Start</button>
+            <button id="pauseBtn" class="btn btn-pause" disabled>Pause</button>
+            <button id="resetBtn" class="btn btn-reset">Reset</button>
+            <button id="lapBtn" class="btn btn-lap" disabled>Lap</button>
+        </div>
+        
+        <!-- Lap times section -->
+        <div id="lapsSection" class="laps-section hidden">
+            <h3>Lap Times</h3>
+            <ul id="lapsList" class="laps-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        // Stopwatch state variables
+        let startTime = 0;           // Start timestamp
+        let elapsedTime = 0;         // Total elapsed time in milliseconds
+        let lapStartTime = 0;        // Time when current lap started
+        let timerInterval = null;    // Interval reference for the timer
+        let isRunning = false;       // Running state flag
+        let laps = [];               // Array to store lap times
+
+        // DOM elements
+        const timeDisplay = document.getElementById('timeDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const lapBtn = document.getElementById('lapBtn');
+        const lapsSection = document.getElementById('lapsSection');
+        const lapsList = document.getElementById('lapsList');
+
+        /**
+         * Formats milliseconds into HH:MM:SS.mmm format
+         */
+        function formatTime(milliseconds) {
+            let totalSeconds = Math.floor(milliseconds / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            totalSeconds %= 3600;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const millis = milliseconds % 1000;
+
+            return `${hours.toString().padStart(2, '0')}:` +
+                   `${minutes.toString().padStart(2, '0')}:` +
+                   `${seconds.toString().padStart(2, '0')}.` +
+                   `${millis.toString().padStart(3, '0')}`;
+        }
+
+        /**
+         * Updates the time display continuously
+         */
+        function updateDisplay() {
+            const now = performance.now();
+            const runningTime = elapsedTime + (now - startTime);
+            timeDisplay.textContent = formatTime(runningTime);
+        }
+
+        /**
+         * Starts or resumes the stopwatch
+         */
+        function startStopwatch() {
+            if (timerInterval) return; // Prevent multiple timers
+
+            startTime = performance.now() - elapsedTime;
+            lapStartTime = startTime;
+            
+            timerInterval = setInterval(updateDisplay, 10); // Update every 10ms for smooth milliseconds
+            
+            isRunning = true;
+            timeDisplay.classList.add('running');
+            
+            // Update button states
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            lapBtn.disabled = false;
+            startBtn.textContent = 'Running';
+        }
+
+        /**
+         * Pauses the stopwatch
+         */
+        function pauseStopwatch() {
+            if (!timerInterval) return;
+
+            clearInterval(timerInterval);
+            timerInterval = null;
+            
+            elapsedTime += performance.now() - startTime;
+            isRunning = false;
+            timeDisplay.classList.remove('running');
+            
+            // Update button states
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            startBtn.textContent = 'Resume';
+        }
+
+        /**
+         * Records a lap time
+         */
+        function recordLap() {
+            const currentTime = elapsedTime + (performance.now() - startTime);
+            const lapTime = formatTime(currentTime);
+            const lapNumber = laps.length + 1;
+            
+            laps.push({
+                number: lapNumber,
+                time: lapTime,
+                timestamp: currentTime
+            });
+            
+            renderLaps();
+            showLapsSection();
+        }
+
+        /**
+         * Renders all lap times in the list
+         */
+        function renderLaps() {
+            lapsList.innerHTML = '';
+            
+            laps.forEach((lap, index) => {
+                const lapItem = document.createElement('li');
+                lapItem.className = 'lap-item';
+                lapItem.style.animationDelay = `${index * 0.1}s`;
+                
+                lapItem.innerHTML = `
+                    <span class="lap-number">Lap ${lap.number}</span>
+                    <span class="lap-time">${lap.time}</span>
+                `;
+                
+                lapsList.appendChild(lapItem);
+            });
+        }
+
+        /**
+         * Shows the laps section
+         */
+        function showLapsSection() {
+            lapsSection.classList.remove('hidden');
+        }
+
+        /**
+         * Resets stopwatch to zero and clears laps
+         */
+        function resetStopwatch() {
+            // Stop timer if running
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // Reset all state
+            startTime = 0;
+            elapsedTime = 0;
+            lapStartTime = 0;
+            isRunning = false;
+            laps = [];
+            
+            // Update display
+            timeDisplay.textContent = '00:00:00.000';
+            timeDisplay.classList.remove('running');
+            
+            // Reset button states
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            lapBtn.disabled = true;
+            startBtn.textContent = 'Start';
+            
+            // Hide laps section
+            lapsSection.classList.add('hidden');
+            lapsList.innerHTML = '';
+        }
+
+        /**
+         * Event listeners for buttons
+         */
+        startBtn.addEventListener('click', startStopwatch);
+        pauseBtn.addEventListener('click', pauseStopwatch);
+        resetBtn.addEventListener('click', resetStopwatch);
+        lapBtn.addEventListener('click', recordLap);
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
